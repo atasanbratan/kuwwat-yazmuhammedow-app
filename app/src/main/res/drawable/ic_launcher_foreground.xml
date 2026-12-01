@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gold bookmark ribbon, the app's favourite mark, inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M38,28 H70 A4,4 0 0 1 74,32 V82 L54,68 L34,82 V32 A4,4 0 0 1 38,28 Z" />
+    <path
+        android:fillColor="#5B2C12"
+        android:pathData="M44,40 H64 V44 H44 Z M44,50 H64 V54 H44 Z" />
+</vector>
