@@ -1,10 +1,15 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// The Google Play signing key: keystore.properties (git-ignored) holds storeFile, keyAlias and password.
+val keystore = rootProject.file("keystore.properties").takeIf { it.exists() }
+    ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
 
 android {
     namespace = "com.kuwwat.yazmuhammedow"
@@ -18,13 +23,22 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = file(keystore.getProperty("storeFile"))
+            keyAlias = keystore.getProperty("keyAlias")
+            storePassword = keystore.getProperty("password")
+            keyPassword = keystore.getProperty("password") // PKCS12 keystores use one password for both
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // shortcut: signed with the debug key so it installs on a phone; create a real keystore before Google Play.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without keystore.properties the release falls back to the debug key: fine for testing, never publish it.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
