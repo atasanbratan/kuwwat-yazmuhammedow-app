@@ -1,0 +1,87 @@
+name: Release
+
+# Push a tag named after the app version to publish the signed APK as a GitHub release:
+#   git tag v1.1 && git push origin v1.1
+# The tag must equal "v" + versionName in app/build.gradle.kts (raise versionCode with it).
+# Secrets: SIGNING_KEY (the .jks file as base64) and KEY_STORE_PASSWORD.
+on:
+  push:
+    tags:
+      - "v*"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  # The Google Play key's certificate. A build signed with anything else is not released, so a wrong
+  # SIGNING_KEY secret can't ship an APK that won't update over the previous one.
+  APP_SIGNER_SHA256: 0a1f035cb747df9f32db95c3dc35a2de2201fa00875a9f60bc15de51663eeaeb
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Check the tag against the app version
+        run: |
+          declared="$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)"
+          if [ "${GITHUB_REF_NAME#v}" != "$declared" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName \"$declared\" in app/build.gradle.kts"
+            exit 1
+          fi
+
+      - name: Write the signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$KEY_STORE_PASSWORD" ]; then
+            echo "::error::Set the SIGNING_KEY and KEY_STORE_PASSWORD repository secrets"
+            exit 1
+          fi
+          printf '%s' "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\nkeyAlias=kuwwat\npassword=%s\n' "$RUNNER_TEMP/release.jks" "$KEY_STORE_PASSWORD" > keystore.properties
+
+      - name: Test, build the APK and the Play bundle
+        run: ./gradlew testDebugUnitTest assembleRelease bundleRelease --stacktrace
+
+      - name: Delete the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" keystore.properties
+
+      - name: Check the signature
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          signer="$("$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
+          if [ "$signer" != "$APP_SIGNER_SHA256" ]; then
+            echo "::error::The APK is signed by $signer, expected $APP_SIGNER_SHA256"
+            exit 1
+          fi
+
+      # For Google Play: download it from this run and upload it in Play Console.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: play-bundle
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="Kuwwat-Yazmuhammedow-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          gh release create "$GITHUB_REF_NAME" "$apk" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
+            --notes "Signing certificate SHA-256: \`$APP_SIGNER_SHA256\`" --generate-notes
