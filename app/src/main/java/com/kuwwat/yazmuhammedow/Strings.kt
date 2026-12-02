@@ -27,7 +27,7 @@ class S(
     val searchHint: String, val noResults: String, val review: String, val meaning: String,
     val copy: String, val share: String, val copied: String, val meaningPrompt: String,
     val poems: String, val startReading: String, val aboutAuthor: String, val about: String,
-    val close: String, val noApp: String,
+    val close: String, val noApp: String, val privacy: String,
 )
 
 private val TK = S(
@@ -41,6 +41,7 @@ private val TK = S(
     copy = "Göçür", share = "Paýlaş", copied = "Göçürildi", meaningPrompt = "Şu goşgynyň manysyny düşündir:",
     poems = "%d goşgy", startReading = "Okap başla", aboutAuthor = "Awtor barada", about = "Kitap hakynda",
     close = "Ýap", noApp = "Laýyk programma tapylmady",
+    privacy = "Gizlinlik syýasaty",
 )
 
 private val RU = S(
@@ -54,6 +55,7 @@ private val RU = S(
     copy = "Копировать", share = "Поделиться", copied = "Скопировано", meaningPrompt = "Объясни смысл этого стихотворения:",
     poems = "Стихотворений: %d", startReading = "Начать чтение", aboutAuthor = "Об авторе", about = "О книге",
     close = "Закрыть", noApp = "Нет подходящего приложения",
+    privacy = "Политика конфиденциальности",
 )
 
 private val EN = S(
@@ -67,6 +69,7 @@ private val EN = S(
     copy = "Copy", share = "Share", copied = "Copied", meaningPrompt = "Explain the meaning of this poem:",
     poems = "%d poems", startReading = "Start reading", aboutAuthor = "About the author", about = "About the book",
     close = "Close", noApp = "No app can open this",
+    privacy = "Privacy policy",
 )
 
 private val TR = S(
@@ -80,6 +83,7 @@ private val TR = S(
     copy = "Kopyala", share = "Paylaş", copied = "Kopyalandı", meaningPrompt = "Bu şiirin anlamını açıkla:",
     poems = "%d şiir", startReading = "Okumaya başla", aboutAuthor = "Yazar hakkında", about = "Kitap hakkında",
     close = "Kapat", noApp = "Bunu açacak uygulama yok",
+    privacy = "Gizlilik politikası",
 )
 
 private val UZ = S(
@@ -93,4 +97,5 @@ private val UZ = S(
     copy = "Nusxa olish", share = "Ulashish", copied = "Nusxa olindi", meaningPrompt = "Ushbu she'rning ma'nosini tushuntirib ber:",
     poems = "%d ta she'r", startReading = "O'qishni boshlash", aboutAuthor = "Muallif haqida", about = "Kitob haqida",
     close = "Yopish", noApp = "Buni ochadigan ilova yo'q",
+    privacy = "Maxfiylik siyosati",
 )

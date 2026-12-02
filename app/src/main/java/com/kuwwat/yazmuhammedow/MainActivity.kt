@@ -74,6 +74,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
@@ -403,6 +404,7 @@ fun SettingsTab(store: Store, s: S) {
             SettingRow(Icons.Outlined.StarOutline, s.rateApp) {
                 ctx.open(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${ctx.packageName}")), s)
             }
+            SettingRow(Icons.Outlined.PrivacyTip, s.privacy) { ctx.open(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL)), s) }
         }
         Spacer(Modifier.height(24.dp))
     }

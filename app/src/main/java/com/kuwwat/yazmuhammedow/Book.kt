@@ -24,6 +24,7 @@ const val AUTHOR_BIO = "Kuwwat Ýazmuhammedow 2002-nji ýylyň 17-nji sentýabry
     "“Teleradiogepleşikleri guramak we alyp barmak” hünärine talyplyga saýlanýar."
 
 const val CONTACT_EMAIL = "atasanbratan@gmail.com"
+const val PRIVACY_URL = "https://github.com/atasanbratan/kuwwat-yazmuhammedow-app/blob/main/PRIVACY.md"
 
 class Poem(val id: Int, val title: String, val text: String) {
     val firstLine = text.lineSequence().first()
